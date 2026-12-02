@@ -60,6 +60,11 @@
 .flashcard-paragraph--item {
   margin-bottom: 14px;
 }
+.flashcard-paragraph--plain {
+  display: block;
+  margin-bottom: 14px;
+  text-align: left;
+}
 .flashcard-paragraph--clause {
   width: calc(100% - 1.9em);
   margin: 0 0 8px 1.9em;
@@ -95,6 +100,9 @@
     padding-inline: 2px;
   }
   .flashcard-paragraph--item {
+    margin-bottom: 12px;
+  }
+  .flashcard-paragraph--plain {
     margin-bottom: 12px;
   }
   .flashcard-paragraph--clause {

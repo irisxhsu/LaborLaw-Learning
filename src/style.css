@@ -101,32 +101,6 @@ h1 span { color: #D98749; }
 .text-link { color: #75685D; font-size: 11px; transition: color 160ms ease; }
 .hero__caption { display: flex; align-items: center; gap: 8px; margin-top: 34px; color: #988A7E; font-size: 10px; }
 .caption-spark { color: #D9955C; font-size: 14px; }
-.overview-card {
-  position: relative;
-  z-index: 1;
-  min-height: 222px;
-  padding: 24px 25px 18px;
-  overflow: hidden;
-  border: 1px solid #F2E4D5;
-  border-radius: 22px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-}
-.overview-card__heading, .overview-card__footer { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
-.overview-card__heading { color: #61564D; font-size: 11px; font-weight: 600; }
-.overview-card__badge { padding: 5px 9px; border-radius: 99px; color: #A66A3B; background: #FFF1E3; font-size: 9px; }
-.overview-card__stats { position: relative; z-index: 1; display: flex; align-items: center; gap: 27px; margin-top: 27px; }
-.stat { display: grid; gap: 4px; }
-.stat__value { color: #D98749; font-size: 37px; font-weight: 700; line-height: 1; letter-spacing: -0.06em; }
-.stat__label { color: var(--muted); font-size: 10px; }
-.stat-divider { height: 40px; border-left: 1px solid var(--line); }
-.overview-card__footer { justify-content: flex-start; gap: 10px; margin-top: 25px; color: #998D83; font-size: 9px; }
-.tiny-bars { display: flex; align-items: end; gap: 2px; height: 14px; }
-.tiny-bars i { display: block; width: 3px; border-radius: 4px; background: #F5C18F; }
-.tiny-bars i:nth-child(1), .tiny-bars i:nth-child(4) { height: 7px; }
-.tiny-bars i:nth-child(2), .tiny-bars i:nth-child(5) { height: 11px; }
-.tiny-bars i:nth-child(3) { height: 14px; }
-.overview-doodle { position: absolute; right: 19px; bottom: -27px; color: #FFF6ED; font-family: Georgia, serif; font-size: 150px; line-height: 1; transform: rotate(-13deg); }
 .hero__decoration { position: absolute; border-radius: 50%; pointer-events: none; }
 .hero__decoration--one { top: 34px; right: 34%; width: 13px; height: 13px; background: #F8D5B4; }
 .hero__decoration--two { right: -75px; bottom: -136px; width: 270px; height: 270px; border: 1px solid #F4E3D1; }
@@ -174,11 +148,13 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -0.035em; }
 .coming-soon { flex: 0 0 auto; margin: 1px 0 0 auto; padding: 5px 7px; border-radius: 99px; color: #A28F7F; background: #F7F3EF; font-size: 8px; white-space: nowrap; }
 
 .progress-section { padding-block: 8px 48px; }
-.progress-card { position: relative; display: flex; min-height: 188px; align-items: center; justify-content: space-between; gap: 30px; padding: 26px 36px; overflow: hidden; border: 1px solid #F1E4D7; border-radius: 20px; background: #FFF; }
-.progress-card__copy { position: relative; z-index: 1; }
-.progress-card__copy h2 { font-size: 19px; }
-.progress-card__copy > p:last-child { margin: 9px 0 0; color: var(--muted); font-size: 10px; }
-.progress-placeholder { display: flex; align-items: center; gap: 17px; margin-right: 8%; }
+.hero .progress-section--hero { width: 100%; padding: 0; }
+.progress-section__heading { margin-bottom: 13px; }
+.progress-section__heading .section-kicker { margin-bottom: 7px; color: #C98955; font-size: 8px; }
+.progress-section__heading h2 { font-size: 19px; }
+.progress-section__heading > p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.progress-card { display: flex; min-height: 188px; align-items: center; justify-content: center; padding: 26px 36px; overflow: hidden; border: 1px solid #F1E4D7; border-radius: 20px; background: #FFF; }
+.progress-placeholder { display: flex; align-items: center; gap: 17px; }
 .progress-placeholder__ring { display: grid; width: 86px; height: 86px; place-items: center; border: 7px solid #F9EDE1; border-top-color: #F5C18F; border-radius: 50%; color: #B98960; font-size: 19px; transform: rotate(-35deg); }
 .progress-placeholder__ring span { display: grid; place-items: center; transform: rotate(35deg); }
 .progress-placeholder__ring small { color: #A89A8D; font-size: 7px; }
@@ -188,7 +164,14 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -0.035em; }
 .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
 .legend-dot--done { background: #E9B27E; }
 .legend-dot--todo { background: #EAE3DC; }
-.progress-decoration { position: absolute; right: 23px; top: 11px; color: #FEF4EA; font-size: 48px; }
+.progress-card--dashboard { display: block; min-height: 0; padding: 18px; overflow: visible; text-align: left; }
+.learning-dashboard { display: grid; gap: 12px; min-width: 0; }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dashboard-metric { display: grid; min-height: 86px; align-content: center; gap: 5px; min-width: 0; padding: 11px 12px; border: 1px solid #F0E4D8; border-radius: 12px; background: #FFFCF8; }
+.dashboard-metric > span { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.dashboard-metric strong { color: #A96531; font-size: 23px; line-height: 1.1; }
+.dashboard-empty, .dashboard-unavailable { margin: 0; padding: 11px 13px; border: 1px solid #F2DDC8; border-radius: 11px; color: #8F6038; background: #FFF8F0; font-size: 9px; line-height: 1.7; }
+.dashboard-data-note { margin: 0 2px; color: #9B8D81; font-size: 8px; line-height: 1.65; }
 .site-footer { display: flex; align-items: center; justify-content: space-between; min-height: 59px; border-top: 1px solid #EFE5DA; color: #9A8E82; font-size: 9px; }
 
 :focus-visible { outline: 3px solid rgba(245, 164, 93, .55); outline-offset: 3px; border-radius: 5px; }
@@ -216,10 +199,6 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -0.035em; }
   .hero__title { font-size: clamp(29px, 8.2vw, 38.5px); }
   .hero__description { margin: 13px 0 19px; font-size: 11px; }
   .hero__caption { margin-top: 22px; font-size: 9px; }
-  .overview-card { min-height: 190px; padding: 18px 19px 15px; }
-  .overview-card__stats { margin-top: 20px; }
-  .stat__value { font-size: 32px; }
-  .overview-card__footer { margin-top: 20px; }
   .hero__decoration--one { top: 26px; right: 17%; }
   .hero__decoration--two { right: -125px; bottom: 110px; width: 200px; height: 200px; }
   .section { padding-block: 28px 34px; }
@@ -237,7 +216,8 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -0.035em; }
   .feature-card p { max-width: 250px; font-size: 9px; }
   .progress-section { padding-bottom: 31px; }
   .progress-card { align-items: flex-start; flex-direction: column; gap: 22px; padding: 21px 19px; }
-  .progress-card__copy h2 { max-width: 260px; font-size: 17px; }
+  .progress-card--dashboard { display: block; min-height: 0; padding: 14px; overflow: visible; }
+  .progress-section__heading h2 { max-width: 260px; font-size: 17px; }
   .progress-placeholder { align-self: flex-end; gap: 12px; margin-right: 3%; }
   .progress-placeholder__ring { width: 72px; height: 72px; }
   .site-footer { align-items: flex-start; flex-direction: column; justify-content: center; gap: 5px; padding-block: 14px; }

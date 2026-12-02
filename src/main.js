@@ -2,9 +2,18 @@ import laws from "./data/laws.json";
 import cards from "./data/cards.json";
 import generatedLawCards from "./data/labor-standards-act.generated.json";
 import generatedSafetyLawCards from "./data/occupational-safety-and-health-act.generated.json";
-import questions from "./data/questions.json";
+import generatedPensionLawCards from "./data/labor-pension-act.generated.json";
+import generatedUnionLawCards from "./data/labor-union-act.generated.json";
+import generatedCollectiveAgreementLawCards from "./data/collective-agreement-act.generated.json";
+import generatedLaborDisputeLawCards from "./data/act-for-settlement-of-labor-management-disputes.generated.json";
+import generatedLaborInsuranceLawCards from "./data/labor-insurance-act.generated.json";
+import generatedEmployeeWelfareFundLawCards from "./data/employee-welfare-fund-act.generated.json";
+import existingQuestions from "./data/questions.json";
+import laborStandardsQuestions from "./data/labor-standards-act.questions.generated.json";
 import "./style.css";
 import { initFlashcards } from "./flashcards.js";
+import { initQuiz } from "./quiz.js";
+import { initDashboard } from "./dashboard.js";
 
 const app = document.querySelector("#app");
 
@@ -25,10 +34,48 @@ const isFullArticleCard = (card) =>
   typeof card.articleText === "string" &&
   card.articleText.trim().length > 0;
 
+// Preserve the original question records and load the generated Labor Standards Act bank.
+// Older records have no format field, so infer single-choice from their four options.
+const existingOptionExplanations = {
+  "labor-standards-act-quiz-article-1-para-2": {
+    B: "勞動條件即使經雙方同意，也不得低於《勞動基準法》所定最低標準。",
+    C: "本法設定的是最低標準，勞雇雙方可以約定較有利的勞動條件。",
+    D: "勞動條件由勞雇雙方議定，且不得低於本法最低標準，並非由雇主單方決定。",
+  },
+  "labor-standards-act-quiz-article-2-1": {
+    A: "曾提供服務仍不足以符合第 2 條第 1 款；該款還要求受僱從事工作並獲致工資。",
+    C: "是否屬於本法所稱勞工，應依第 2 條第 1 款的受僱、工作及工資要件判斷，不能只看契約名稱。",
+    D: "第 2 條第 1 款包含獲致工資的要件，無償志願服務不符合該款定義。",
+  },
+};
+const allQuestions = [
+  ...existingQuestions.map((question) => ({
+    ...question,
+    optionExplanations:
+      question.optionExplanations ?? existingOptionExplanations[question.id],
+    legalBasis: question.legalBasis ?? [`勞動基準法${question.article}`],
+    format:
+      question.format ??
+      (Array.isArray(question.options) && question.options.length === 4
+        ? "single-choice"
+        : "unknown"),
+  })),
+  ...laborStandardsQuestions,
+];
+// Keep interview records available for reading older local quiz history, while
+// exposing only single-choice questions in the current quiz experience.
+const questions = allQuestions.filter((question) => question.format === "single-choice");
+
 // Prefer the XML-generated records while preserving the original cards.json.
 const articleCards = [
   ...generatedLawCards,
   ...generatedSafetyLawCards,
+  ...generatedPensionLawCards,
+  ...generatedUnionLawCards,
+  ...generatedCollectiveAgreementLawCards,
+  ...generatedLaborDisputeLawCards,
+  ...generatedLaborInsuranceLawCards,
+  ...generatedEmployeeWelfareFundLawCards,
   ...cards.filter(isFullArticleCard),
 ].filter(
   (card, index, source) =>
@@ -76,6 +123,7 @@ app.innerHTML = `
     <nav class="top-nav" aria-label="主要導覽">
       <a href="#laws">法令分類</a>
       <a href="#flashcards">字卡學習</a>
+      <a href="#quiz">練習測驗</a>
       <a href="#progress">學習進度</a>
     </nav>
     <span class="header-note"><span class="status-dot"></span> 個人學習空間</span>
@@ -101,28 +149,16 @@ app.innerHTML = `
         </div>
       </div>
 
-      <aside class="overview-card" aria-label="目前題庫總覽">
-        <div class="overview-card__heading">
-          <span>你的學習題庫</span>
-          <span class="overview-card__badge">第一批資料</span>
-        </div>
-        <div class="overview-card__stats">
-          <div class="stat">
-          <span class="stat__value">${articleCards.length}</span>
-            <span class="stat__label">張法令字卡</span>
+      <section class="progress-section progress-section--hero" id="progress" aria-labelledby="progress-title">
+        <div class="progress-card progress-card--dashboard">
+          <div class="progress-section__heading">
+            <p class="section-kicker">YOUR LEARNING JOURNEY</p>
+            <h2 id="progress-title">學習進度，從這裡開始累積。</h2>
+            <p>完成字卡與練習後，這裡將呈現你的學習紀錄。</p>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat">
-            <span class="stat__value">${questions.length}</span>
-            <span class="stat__label">道練習題目</span>
-          </div>
+          <div id="learningDashboard"></div>
         </div>
-        <div class="overview-card__footer">
-          <span class="tiny-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          題庫會隨著學習內容逐步增加
-        </div>
-        <div class="overview-doodle" aria-hidden="true">§</div>
-      </aside>
+      </section>
       <span class="hero__decoration hero__decoration--one" aria-hidden="true"></span>
       <span class="hero__decoration hero__decoration--two" aria-hidden="true"></span>
     </section>
@@ -180,25 +216,9 @@ app.innerHTML = `
       </div>
     </section>
 
-    <section class="progress-section page-shell" id="progress" aria-labelledby="progress-title">
-      <div class="progress-card">
-        <div class="progress-card__copy">
-          <p class="section-kicker">YOUR LEARNING JOURNEY</p>
-          <h2 id="progress-title">學習進度，從這裡開始累積。</h2>
-          <p>完成字卡與練習後，這裡將呈現你的學習紀錄。</p>
-        </div>
-        <div class="progress-placeholder" aria-label="學習進度統計預留區">
-          <div class="progress-placeholder__ring"><span>—<small>尚未開始</small></span></div>
-          <div class="progress-placeholder__labels">
-            <span><i class="legend-dot legend-dot--done"></i> 已熟悉 <b>—</b></span>
-            <span><i class="legend-dot legend-dot--todo"></i> 待複習 <b>—</b></span>
-          </div>
-        </div>
-        <span class="progress-decoration" aria-hidden="true">✳</span>
-      </div>
-    </section>
     </div>
     <section id="flashcardsPage" class="flashcards-page" hidden></section>
+    <section id="quizPage" class="quiz-route" hidden></section>
   </main>
 
   <footer class="site-footer page-shell">
@@ -209,16 +229,25 @@ app.innerHTML = `
 
 
 const flashcardsPage = app.querySelector("#flashcardsPage");
+const quizPage = app.querySelector("#quizPage");
 const flashcardController = initFlashcards({
   root: flashcardsPage,
   laws,
   cards: articleCards,
 });
+const dashboardController = initDashboard({
+  root: app.querySelector("#learningDashboard"),
+  questions: allQuestions,
+  cards: articleCards,
+});
+initQuiz({ root: quizPage, questions, historyQuestions: allQuestions });
 
 function updatePageRoute() {
   const showFlashcards = window.location.hash.startsWith("#flashcards");
-  app.querySelector("#homePage").hidden = showFlashcards;
+  const showQuiz = window.location.hash.startsWith("#quiz");
+  app.querySelector("#homePage").hidden = showFlashcards || showQuiz;
   flashcardsPage.hidden = !showFlashcards;
+  quizPage.hidden = !showQuiz;
 
   if (showFlashcards) {
     const routeQuery = window.location.hash.split("?")[1] ?? "";
@@ -227,6 +256,12 @@ function updatePageRoute() {
     window.requestAnimationFrame(() => {
       flashcardsPage.scrollIntoView({ block: "start" });
     });
+  } else if (showQuiz) {
+    window.requestAnimationFrame(() => {
+      quizPage.scrollIntoView({ block: "start" });
+    });
+  } else {
+    dashboardController.refresh();
   }
 }
 

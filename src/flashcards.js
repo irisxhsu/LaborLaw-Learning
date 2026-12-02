@@ -1,4 +1,5 @@
 import "./flashcards.css";
+import { renderArticleParagraphs } from "./article-text.js";
 
 const FAVORITES_KEY = "labor-law-learning:favorites:v1";
 
@@ -13,35 +14,6 @@ const escapeHtml = (value) =>
     };
     return entities[character];
   });
-
-function renderArticleParagraphs(articleText) {
-  let paragraphNumber = 0;
-  let isInsideClause = false;
-
-  return String(articleText ?? "")
-    .split(/\r?\n/)
-    .map((line) => {
-      if (!line) {
-        return '<span class="flashcard-paragraph-spacer" aria-hidden="true"></span>';
-      }
-
-      const clause = line.match(/^([一二三四五六七八九十百千]+、)(.*)$/);
-      if (clause) {
-        isInsideClause = true;
-        return `<span class="flashcard-paragraph flashcard-paragraph--clause"><span class="flashcard-paragraph-number">${escapeHtml(clause[1])}</span><span class="flashcard-paragraph-content">${escapeHtml(clause[2])}</span></span>`;
-      }
-
-      const subitem = line.match(/^（([一二三四五六七八九十百千]+)）(.*)$/);
-      if (subitem && isInsideClause) {
-        return `<span class="flashcard-paragraph flashcard-paragraph--subitem"><span class="flashcard-paragraph-number">（${escapeHtml(subitem[1])}）</span><span class="flashcard-paragraph-content">${escapeHtml(subitem[2])}</span></span>`;
-      }
-
-      isInsideClause = false;
-      paragraphNumber += 1;
-      return `<span class="flashcard-paragraph flashcard-paragraph--item"><span class="flashcard-paragraph-number">${paragraphNumber}</span><span class="flashcard-paragraph-content">${escapeHtml(line)}</span></span>`;
-    })
-    .join("");
-}
 
 function readFavorites() {
   try {
